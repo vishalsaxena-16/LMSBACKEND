@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  USER
+}
+
+model User {
+  id        Int          @id @default(autoincrement())
+  name      String
+  email     String       @unique
+  password  String
+  phone     String?
+  role      Role         @default(USER)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  access    UserAccess[]
+  wishlist  Wishlist[]
+}
+
+model TrendingHeader {
+  id            Int      @id @default(autoincrement())
+  heading       String   @default("Trending")
+  subHeading    String   @db.Text
+  highlightText String?  @default("Combine Fresh Insights")
+  updatedAt     DateTime @updatedAt
+}
+
+model TrendingSlide {
+  id          Int      @id @default(autoincrement())
+  badge       String
+  title       String
+  caption     String
+  description String   @db.Text
+  gradient    String   @default("from-cyan-600/30 via-blue-600/10 to-black")
+  topics      Json
+  order       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SuccessStory {
+  id        Int      @id @default(autoincrement())
+  name      String
+  image     String?
+  publicId  String?
+  quote     String   @db.Text
+  rating    Int      @default(5)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FAQ {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String   @db.Text
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Course {
+  id               Int             @id @default(autoincrement())
+  slug             String          @unique
+  title            String
+  category         String          @default("Web Dev")
+  description      String          @db.Text
+  image            String?
+  publicId         String?
+  badge            String?         @default("LIVE BATCH")
+  duration         String?         @default("4 Months")
+  students         String?         @default("1,000+")
+  rating           Float           @default(4.9)
+  price            String
+  originalPrice    String?
+  discount         String?
+  validity         String?         @default("Valid for 1095 days")
+  highlights       Json?
+  totalLessons     String?         @default("0 lessons")
+  totalTests       String?         @default("0 Tests")
+  totalAttachments String?         @default("0 attachments")
+  totalHours       String?         @default("0 hours of content")
+  isPublished      Boolean         @default(true)
+  order            Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  sections         CourseSection[]
+  userAccess       UserAccess[]
+  wishlists        Wishlist[]
+}
+
+model CourseSection {
+  id               Int            @id @default(autoincrement())
+  courseId         Int
+  course           Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sectionNumber    String         @default("01")
+  title            String
+  lessonsCount     String?
+  attachmentsCount String?
+  trialBadge       String?
+  order            Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  lessons          CourseLesson[]
+}
+
+model CourseLesson {
+  id        Int           @id @default(autoincrement())
+  sectionId Int
+  section   CourseSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  title     String
+  type      String        @default("video") // video, pdf, code, quiz
+  duration  String?
+  isFree    Boolean       @default(false)
+  videoUrl  String?
+  fileUrl   String?
+  publicId  String?
+  order     Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model Blog {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  title        String
+  category     String   @default("React 19 & Next.js")
+  readTime     String?  @default("5 min read")
+  date         String?
+  author       String
+  authorRole   String?
+  authorAvatar String?
+  excerpt      String   @db.Text
+  content      String   @db.MediumText
+  image        String?
+  publicId     String?
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BlogSuggestion {
+  id            Int      @id @default(autoincrement())
+  topicName     String
+  topicArea     String
+  userName      String?
+  userEmail     String?
+  referenceLink String?
+  message       String?  @db.Text
+  status        String   @default("Pending Review") // Pending Review, Approved, In Research, Published
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  title       String
+  type        String   @default("Cheat Sheet") // Cheat Sheet, CS Core Notes, GitHub Repo, DSA Sheet
+  category    String   @default("Architecture & Scalability")
+  description String   @db.Text
+  format      String   @default("PDF Document")
+  downloads   String   @default("0+")
+  highlights  Json?
+  link        String?
+  fileUrl     String?
+  image       String?
+  publicId    String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userAccess  UserAccess[]
+  wishlists   Wishlist[]
+}
+
+model ContactInquiry {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  status    String   @default("New") // New, In Review, Replied, Resolved
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserAccess {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  Int?
+  course    Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  progress  Int      @default(0)
+  feesPaid  String?
+  status    String   @default("Active") // Active, Completed
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@unique([userId, productId])
+}
+
+model Wishlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  Int?
+  course    Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@unique([userId, productId])
+}
